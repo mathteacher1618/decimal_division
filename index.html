@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小數除法</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang HK", "Heiti TC", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: #2b5278;
+            color: white;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .site-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .lang-btn {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lang-btn:hover, .lang-btn:active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page-heading {
+            font-size: 26px;
+            color: #1e293b;
+            margin-bottom: 32px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .view {
+            width: 100%;
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cards-grid-3, .cards-grid-5, .cards-grid-6 {
+            display: grid;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .cards-grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .cards-grid-5 { grid-template-columns: repeat(3, 1fr); }
+        .cards-grid-6 { grid-template-columns: repeat(3, 1fr); }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 30px 22px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 24px rgba(43, 82, 120, 0.12);
+            border-color: #3b82f6;
+        }
+
+        .card-badge {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .top-bar-nav {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            background-color: #ffffff;
+            color: #2b5278;
+            border: 1px solid #cbd5e1;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #f1f5f9;
+        }
+
+        .practice-container {
+            background: white;
+            border-radius: 16px;
+            padding: 36px 28px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #3b82f6;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stage-tag {
+            display: inline-block;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .problem-note {
+            font-size: 16px;
+            color: #2563eb;
+            font-weight: 700;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            min-height: 24px;
+        }
+
+        .math-problem {
+            font-size: 38px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 10px 0 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .answer-input-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .math-input {
+            width: 180px;
+            height: 52px;
+            font-size: 26px;
+            font-weight: 700;
+            text-align: center;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            background-color: #f8fafc;
+        }
+
+        .math-input:focus {
+            border-color: #2563eb;
+            background-color: #fff;
+        }
+
+        .action-btn {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .feedback-box-correct {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            display: none;
+        }
+
+        .hint-card-incorrect {
+            margin-top: 24px;
+            padding: 20px;
+            background-color: #fef9c3;
+            border: 1px solid #fef08a;
+            border-radius: 12px;
+            text-align: left;
+            color: #854d0e;
+            display: none;
+        }
+
+        .hint-card-incorrect.solution-mode {
+            background-color: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .hint-card-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #713f12;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hint-card-incorrect.solution-mode .hint-card-title {
+            color: #991b1b;
+        }
+
+        .hint-card-body {
+            font-size: 15px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .long-division-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .long-division-table {
+            border-collapse: collapse;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .long-division-table td {
+            width: 24px;
+            height: 36px;
+            text-align: center;
+            vertical-align: middle;
+            padding: 0;
+        }
+
+        .long-division-table td.dot-cell {
+            width: 10px;
+            text-align: center;
+        }
+
+        .div-bracket {
+            border-right: 2.5px solid #1e293b;
+            border-top-right-radius: 12px 18px;
+            padding-right: 6px !important;
+        }
+
+        .div-top-line {
+            border-top: 2.5px solid #1e293b;
+        }
+
+        .sub-line {
+            border-bottom: 2.5px solid #1e293b;
+        }
+
+        .supplement-zero {
+            color: #2563eb;
+        }
+
+        .report-section {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 12px;
+        }
+
+        .report-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+
+        .report-item {
+            margin-bottom: 10px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .tag-strong {
+            color: #16a34a;
+            font-weight: 700;
+        }
+
+        .tag-weak {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .q-list-container {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .q-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .q-list-item.correct {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .q-list-item.incorrect {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+
+        .modal-desc {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 960px) {
+            .cards-grid-3, .cards-grid-5, .cards-grid-6 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .cards-grid-3, .cards-grid-5, .cards-grid-6 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="site-title" onclick="showHomeView()">
+            <span>📐</span>
+            <span id="siteTitle">小數除法</span>
+        </div>
+        <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">English</button>
+    </header>
+
+    <main>
+        <div id="view-home" class="view active">
+            <h1 class="page-heading" id="homeHeading">請選擇學習單元</h1>
+            <div class="cards-grid-3">
+                <div class="card" onclick="goToSubLevels(1)">
+                    <div class="card-badge">單元一</div>
+                    <div class="card-title" id="unit1Title">小數除以整數</div>
+                    <div class="card-desc" id="unit1Desc">基礎與位數對齊：掌握小數點的位置對齊與計算步驟。包含 6 個漸進階段練習。</div>
+                </div>
+                <div class="card" onclick="goToSubLevels(2)">
+                    <div class="card-badge">單元二 🔥</div>
+                    <div class="card-title" id="unit2Title">小數除以小數</div>
+                    <div class="card-desc" id="unit2Desc">小數點移位與擴分概念：運用擴分概念將除數化為整數進行計算。包含 5 個漸進階段練習。</div>
+                </div>
+                <div class="card" onclick="alertNotice()">
+                    <div class="card-badge">單元三</div>
+                    <div class="card-title" id="unit3Title">帶餘數的小數除法問題</div>
+                    <div class="card-desc" id="unit3Desc">處理餘數：學習在指定位數下求商及正確還原餘數的小數點位置。</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-sublevels" class="view">
+            <div class="top-bar-nav">
+                <button class="back-btn" onclick="showHomeView()">
+                    <span>←</span> <span id="backToHomeTxt">返回主頁</span>
+                </button>
+            </div>
+            <h1 class="page-heading" id="subHeading">請選擇練習階段</h1>
+            <div id="sublevelsGrid" class="cards-grid-6"></div>
+        </div>
+
+        <div id="view-practice" class="view">
+            <div class="top-bar-nav">
+                <button class="back-btn" onclick="showSubLevelsView()">
+                    <span>←</span> <span id="backToSubTxt">返回階段選擇</span>
+                </button>
+            </div>
+
+            <div class="practice-container">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div class="stage-tag" id="currentStageTag">階段 1</div>
+                    <div style="font-weight:700; color:#64748b;" id="questionTracker">第 1 / 10 題</div>
+                </div>
+                
+                <div class="problem-note" id="problemNote"></div>
+
+                <div class="math-problem">
+                    <span id="numA">5.4</span>
+                    <span>÷</span>
+                    <span id="numB">4</span>
+                    <span>=</span>
+                </div>
+
+                <div class="answer-input-box">
+                    <input type="text" inputmode="decimal" id="userAnswer" class="math-input" placeholder="答案" autocomplete="off" oninput="validatePositiveNumber(this)" />
+                </div>
+
+                <div style="display: flex; gap: 12px; justify-content: center;" id="actionBtnContainer">
+                    <button class="action-btn" onclick="checkAnswer()" id="submitBtn">核對答案</button>
+                </div>
+
+                <div id="feedbackBoxCorrect" class="feedback-box-correct"></div>
+
+                <div id="hintCardIncorrect" class="hint-card-incorrect">
+                    <div class="hint-card-title" id="hintCardTitle">不完全正確喔！別灰心，讓我們再試一次！</div>
+                    <div class="hint-card-body" id="hintCardBody"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-report" class="view">
+            <div class="practice-container">
+                <h2 style="font-size:24px; color:#1e293b; margin-bottom:12px;" id="reportTitle">🎉 恭喜完成 10 題練習！</h2>
+                <p style="color:#64748b; font-size:16px;" id="scoreSummary">得分：10 / 10</p>
+
+                <div class="report-section">
+                    <div class="report-title" id="analysisHeading">📊 強弱項分析報告</div>
+                    <div class="report-item" id="strengthText"></div>
+                    <div class="report-item" id="weaknessText"></div>
+                </div>
+
+                <div class="report-section">
+                    <div class="report-title">✅ 答對的題目</div>
+                    <div class="q-list-container" id="correctQuestionsList"></div>
+                </div>
+
+                <div class="report-section">
+                    <div class="report-title">❌ 答錯 / 需要協助的題目</div>
+                    <div class="q-list-container" id="incorrectQuestionsList"></div>
+                </div>
+
+                <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+                    <button class="action-btn btn-secondary" onclick="showHomeView()" id="homeReportBtn">返回首頁</button>
+                    <button class="action-btn" onclick="openRetryModal()" id="retryBtn">我想再試</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="retryModal">
+        <div class="modal-box">
+            <div class="modal-title" id="modalTitle">準備好開始了嗎？</div>
+            <div class="modal-desc" id="modalDesc">將為您重新生成 10 題全新的練習題！</div>
+            <div style="display:flex; gap:12px; justify-content:center;">
+                <button class="action-btn btn-secondary" onclick="closeRetryModal()" id="cancelModalBtn">取消</button>
+                <button class="action-btn" onclick="confirmRetry()" id="confirmModalBtn">開始練習</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const i18n = {
+            'zh': {
+                siteTitle: '小數除法',
+                homeHeading: '請選擇學習單元',
+                unit1Title: '小數除以整數',
+                unit1Desc: '基礎與位數對齊：掌握小數點的位置對齊與計算步驟。包含 6 個漸進階段練習。',
+                unit2Title: '小數除以小數',
+                unit2Desc: '小數點移位與擴分概念：運用擴分概念將除數化為整數進行計算。包含 5 個漸進階段練習。',
+                unit3Title: '帶餘數的小數除法問題',
+                unit3Desc: '處理餘數：學習在指定位數下求商及正確還原餘數的小數點位置。',
+                backToHomeTxt: '返回首頁',
+                backToSubTxt: '返回階段選擇',
+                stg1Title: '小數除以整數（不需補 0、能整除）',
+                stg1Desc: '基礎算理與小數點對齊，直式計算中無需額外補零即可整除。',
+                stg2Title: '小數除以整數（被除數末尾需要補 0）',
+                stg2Desc: '餘數不為零時，在被除數末尾補 0 繼續除，直到整除。',
+                stg3Title: '商的中間或開頭補 0',
+                stg3Desc: '當某一位數不夠除時，商補 0 佔位；或個位不夠除時個位商 0。',
+                stg4Title: '整數除以整數（商為小數）',
+                stg4Desc: '整數相除無法整除時，在商和被除數補小數點與 0 繼續計算。',
+                stg5Title: '除不盡的小數與商的近似值',
+                stg5Desc: '計算至指定位數後一位，進行四捨五入取至小數點後一位或二位。',
+                stg6Title: '階段式綜合挑戰',
+                stg6Desc: '混合前五個階段的所有題型，全面考驗概念與計算能力。',
+                decStg1Title: '除數與被除數小數位數相同',
+                decStg1Desc: '移位後無須補 0：除數與被除數小數位數相同，小數點同向移動相同位數即可。',
+                decStg2Title: '被除數小數位數多於除數',
+                decStg2Desc: '移位後被除數仍帶小數：將除數化為整數後，被除數仍保留小數進行計算。',
+                decStg3Title: '被除數小數位數少於除數',
+                decStg3Desc: '被除數需補 0 佔位：當移位位數大於被除數小數位數時，在被除數右側補 0 佔位。',
+                decStg4Title: '除不盡的小數與商的近似值',
+                decStg4Desc: '計算至指定位數後進行四捨五入，取至小數點後一位或二位。',
+                decStg5Title: '階段式綜合挑戰',
+                decStg5Desc: '混合小數除以小數的前四個階段題型，全面考驗移位與計算能力。',
+                btnText: 'English',
+                submitBtn: '核對答案',
+                nextBtn: '下一題',
+                retryBtn: '我想再試',
+                homeReportBtn: '返回首頁',
+                promptInput: '請輸入有效的正數答案！',
+                roundNote1: '（答案請四捨五入取至小數點後一位）',
+                roundNote2: '（答案請四捨五入取至小數點後二位）',
+                incorrectTitle: '不完全正確喔！別灰心，讓我們再試一次！',
+                solutionTitle: '📘 完整直式解題過程與答案',
+                praiseList: ['🌟 太棒了！答得非常精確！', '🎉 非常出色！你完全掌握了這個概念！', '👏 答對了！繼續保持這個好狀態！'],
+                modalTitle: '準備好開始了嗎？',
+                modalDesc: '將為您重新生成 10 題全新的練習題！',
+                cancelModalBtn: '取消',
+                confirmModalBtn: '開始練習'
+            },
+            'en': {
+                siteTitle: 'Decimal Division',
+                homeHeading: 'Please Select a Learning Unit',
+                unit1Title: 'Decimals Divided by Whole Numbers',
+                unit1Desc: 'Basics & Alignment: Master aligning decimal points and calculation steps. Includes 6 progressive stages.',
+                unit2Title: 'Decimals Divided by Decimals',
+                unit2Desc: 'Decimal Shift & Concept: Use expansion concepts to convert divisors into whole numbers. Includes 5 progressive stages.',
+                unit3Title: 'Decimal Division with Remainders',
+                unit3Desc: 'Handling Remainders: Learn to find quotients to specified places and correctly place remainders.',
+                backToHomeTxt: 'Back to Main Page',
+                backToSubTxt: 'Back to Stages',
+                stg1Title: 'Stage 1: Exact Division (No extra 0)',
+                stg1Desc: 'Basic alignment and division without appending extra zeros.',
+                stg2Title: 'Stage 2: Adding Trailing Zeros',
+                stg2Desc: 'Append trailing zeros to dividend when remainder is present.',
+                stg3Title: 'Stage 3: Place-holding Zeros in Quotient',
+                stg3Desc: 'Put 0 in quotient when a digit is insufficient.',
+                stg4Title: 'Stage 4: Integers ÷ Integers (Decimal Quotient)',
+                stg4Desc: 'Divide whole numbers by placing decimal points.',
+                stg5Title: 'Stage 5: Non-terminating & Rounding',
+                stg5Desc: 'Round quotient off to 1 or 2 decimal places as specified.',
+                stg6Title: 'Stage 6: Comprehensive Challenge',
+                stg6Desc: 'Mixed set covering all stages.',
+                decStg1Title: 'Equal Decimal Places',
+                decStg1Desc: 'No extra 0 needed after shifting decimal point.',
+                decStg2Title: 'Dividend Decimals > Divisor Decimals',
+                decStg2Desc: 'Dividend remains a decimal after divisor becomes whole.',
+                decStg3Title: 'Dividend Decimals < Divisor Decimals',
+                decStg3Desc: 'Append zeros to dividend as placeholders.',
+                decStg4Title: 'Non-terminating & Rounding',
+                decStg4Desc: 'Round off quotient to 1 or 2 decimal places.',
+                decStg5Title: 'Comprehensive Challenge',
+                decStg5Desc: 'Mixed practice covering all decimal division stages.',
+                btnText: '繁體中文',
+                submitBtn: 'Check Answer',
+                nextBtn: 'Next Question',
+                retryBtn: 'Try Again',
+                homeReportBtn: 'Back to Home',
+                promptInput: 'Please enter a valid positive answer!',
+                roundNote1: '(Round off the answer to 1 decimal place)',
+                roundNote2: '(Round off the answer to 2 decimal places)',
+                incorrectTitle: 'Not quite correct! Don\'t give up, let\'s try again!',
+                solutionTitle: '📘 Complete Vertical Solution & Answer',
+                praiseList: ['🌟 Outstanding! Perfectly accurate!', '🎉 Great job! You have mastered this concept!', '👏 Correct! Keep up the great work!'],
+                modalTitle: 'Ready to Start?',
+                modalDesc: 'A new set of 10 practice questions will be generated!',
+                cancelModalBtn: 'Cancel',
+                confirmModalBtn: 'Start Practice'
+            }
+        };
+
+        const hintsDict = {
+            'zh': {
+                '1': "💡 <strong>解題思路：</strong> 1. 先照整數除法方式計算； 2. 商的小數點必須對齊被除數的小數點位置； 3. 確保每個數位對齊。",
+                '2': "💡 <strong>解題思路：</strong> 1. 當除到被除數最後一位仍有餘數時，在被除數末尾補「0」繼續除； 2. 每次補一個 0，拉下去繼續除，直到整除！",
+                '3': "💡 <strong>解題思路：</strong> 1. 當被除數個位不夠除時，個位商寫「0」； 2. 當計算過程中某一位不夠除時，必須在該位的商補「0」佔位，再拉下一位繼續除！",
+                '4': "💡 <strong>解題思路：</strong> 1. 整數相除有餘數時，在被除數個位右下角點上小數點； 2. 在被除數小數點後補「0」，商的小數點同時對齊點上； 3. 繼續拉下 0 計算直到整除。",
+                '5_1': "💡 <strong>解題思路：</strong> 1. 要求取至「小數點後一位」，必須先算到「小數點後第二位」； 2. 觀察第二位小數：滿 5 向前進 1，小於 5 則捨去！",
+                '5_2': "💡 <strong>解題思路：</strong> 1. 要求取至「小數點後二位」，必須先算到「小數點後第三位」； 2. 觀察第三位小數：滿 5 向前進 1，小於 5 則捨去！",
+                'dec_1': "💡 <strong>解題思路：</strong> 1. 觀察除數與被除數的小數位數相同； 2. 兩者小數點同向向右移動相同位數將除數化為整數； 3. 直接進行整數除法計算！",
+                'dec_2': "💡 <strong>解題思路：</strong> 1. 將除數化為整數，被除數小數點同步向右移動相同位數； 2. 移位後被除數仍帶有小數，計算時記得對齊商的小數點！",
+                'dec_3': "💡 <strong>解題思路：</strong> 1. 配合除數的小數位數向右移動小數點； 2. 當被除數小數位數不足時，在右側補「0」佔位後再將除數化為整數計算！",
+                'dec_4_1': "💡 <strong>解題思路：</strong> 1. 移位化為整數後繼續計算，算至「小數點後第二位」； 2. 四捨五入取至小數點後一位！",
+                'dec_4_2': "💡 <strong>解題思路：</strong> 1. 移位化為整數後繼續計算，算至小數點後第三位； 2. 四捨五入取至小數點後二位！"
+            },
+            'en': {
+                '1': "💡 <strong>Solving Strategy:</strong> 1. Divide as whole numbers; 2. Align decimal point in quotient.",
+                '2': "💡 <strong>Solving Strategy:</strong> 1. Append '0' when remainder exists; 2. Continue division.",
+                '3': "💡 <strong>Solving Strategy:</strong> 1. Put '0' in quotient if digit is smaller than divisor.",
+                '4': "💡 <strong>Solving Strategy:</strong> 1. Place decimal point after dividend; 2. Append '0' and divide.",
+                '5_1': "💡 <strong>Solving Strategy:</strong> 1. Calculate to 2nd decimal place; 2. Round off to 1st decimal place.",
+                '5_2': "💡 <strong>Solving Strategy:</strong> 1. Calculate to 3rd decimal place; 2. Round off to 2nd decimal place.",
+                'dec_1': "💡 <strong>Solving Strategy:</strong> 1. Shift decimal points equally; 2. Divide as whole numbers.",
+                'dec_2': "💡 <strong>Solving Strategy:</strong> 1. Shift decimal points; 2. Keep decimal alignment in quotient.",
+                'dec_3': "💡 <strong>Solving Strategy:</strong> 1. Shift decimal points; 2. Append zeros to dividend as placeholders.",
+                'dec_4_1': "💡 <strong>Solving Strategy:</strong> 1. Calculate to 2nd decimal place; 2. Round off to 1st decimal place.",
+                'dec_4_2': "💡 <strong>Solving Strategy:</strong> 1. Calculate to 3rd decimal place; 2. Round off to 2nd decimal place."
+            }
+        };
+
+        let currentUnit = 1;
+        let currentLang = 'zh';
+        let currentStage = 1;
+        let questionIndex = 0;
+        let questionsList = [];
+        let userAttempts = [];
+        let currentAttemptsForQ = 0;
+        let firstWrongValueForQ = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputEl = document.getElementById('userAnswer');
+            if (inputEl) {
+                inputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        const submitBtn = document.getElementById('submitBtn');
+                        if (submitBtn) {
+                            checkAnswer();
+                        }
+                    }
+                });
+            }
+        });
+
+        function validatePositiveNumber(input) {
+            let val = input.value;
+            val = val.replace(/[^0-9.]/g, '');
+            const parts = val.split('.');
+            if (parts.length > 2) {
+                val = parts[0] + '.' + parts.slice(1).join('');
+            }
+            input.value = val;
+        }
+
+        function showHomeView() {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-home').classList.add('active');
+            document.getElementById('langBtn').style.display = 'block';
+        }
+
+        function goToSubLevels(unit) {
+            currentUnit = unit;
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-sublevels').classList.add('active');
+            document.getElementById('langBtn').style.display = 'none';
+
+            const subHeading = document.getElementById('subHeading');
+            const grid = document.getElementById('sublevelsGrid');
+            grid.innerHTML = '';
+
+            if (unit === 1) {
+                subHeading.textContent = currentLang === 'zh' ? '小數除以整數 — 請選擇練習階段' : 'Decimals ÷ Whole Numbers — Select Stage';
+                grid.className = 'cards-grid-6';
+                for (let i = 1; i <= 6; i++) {
+                    grid.innerHTML += `
+                        <div class="card" onclick="startPractice(${i})">
+                            <div class="card-badge">階段 ${i} ${i === 6 ? '⭐' : ''}</div>
+                            <div class="card-title">${i18n[currentLang]['stg' + i + 'Title']}</div>
+                            <div class="card-desc">${i18n[currentLang]['stg' + i + 'Desc']}</div>
+                        </div>
+                    `;
+                }
+            } else if (unit === 2) {
+                subHeading.textContent = currentLang === 'zh' ? '小數除以小數 — 請選擇練習階段' : 'Decimals ÷ Decimals — Select Stage';
+                grid.className = 'cards-grid-5';
+                for (let i = 1; i <= 5; i++) {
+                    grid.innerHTML += `
+                        <div class="card" onclick="startPractice(${i})">
+                            <div class="card-badge">階段 ${i} ${i === 5 ? '🔥' : ''}</div>
+                            <div class="card-title">${i18n[currentLang]['decStg' + i + 'Title']}</div>
+                            <div class="card-desc">${i18n[currentLang]['decStg' + i + 'Desc']}</div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function showSubLevelsView() {
+            goToSubLevels(currentUnit);
+        }
+
+        function toggleLanguage() {
+            currentLang = (currentLang === 'zh') ? 'en' : 'zh';
+            const textData = i18n[currentLang];
+
+            for (let id in textData) {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (el.tagName === 'INPUT') {
+                        el.placeholder = textData[id];
+                    } else {
+                        el.textContent = textData[id];
+                    }
+                }
+            }
+            document.getElementById('langBtn').textContent = textData.btnText;
+
+            if (document.getElementById('view-sublevels').classList.contains('active')) {
+                goToSubLevels(currentUnit);
+            }
+
+            if (document.getElementById('view-practice').classList.contains('active')) {
+                const q = questionsList[questionIndex];
+                if ((currentUnit === 1 && q.stageType === 5) || (currentUnit === 2 && q.stageType === 4)) {
+                    document.getElementById('problemNote').textContent = (q.roundPlaces === 1) ? textData.roundNote1 : textData.roundNote2;
+                } else {
+                    document.getElementById('problemNote').textContent = '';
+                }
+            }
+        }
+
+        function alertNotice() {
+            const msg = currentLang === 'zh' 
+                ? '此單元即將推出，目前請先體驗「小數除以整數」與「小數除以小數」！' 
+                : 'This unit is coming soon! Please try Unit 1 or Unit 2.';
+            alert(msg);
+        }
+
+        function startPractice(stage) {
+            currentStage = stage;
+            questionIndex = 0;
+            userAttempts = [];
+            generate10Questions();
+
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-practice').classList.add('active');
+            document.getElementById('langBtn').style.display = 'none';
+
+            let tagText = '';
+            if (currentUnit === 1) {
+                tagText = currentLang === 'zh' ? `階段 ${stage}：${i18n['zh']['stg' + stage + 'Title']}` : `Stage ${stage}: ${i18n['en']['stg' + stage + 'Title']}`;
+            } else {
+                tagText = currentLang === 'zh' ? `階段 ${stage}：${i18n['zh']['decStg' + stage + 'Title']}` : `Stage ${stage}: ${i18n['en']['decStg' + stage + 'Title']}`;
+            }
+            document.getElementById('currentStageTag').textContent = tagText;
+
+            renderQuestion();
+        }
+
+        function generate10Questions() {
+            questionsList = [];
+            for (let i = 0; i < 10; i++) {
+                let qData;
+                if (currentUnit === 1) {
+                    let stg = currentStage === 6 ? Math.floor(Math.random() * 5) + 1 : currentStage;
+                    qData = buildUnit1Question(stg);
+                } else {
+                    let stg = currentStage === 5 ? Math.floor(Math.random() * 4) + 1 : currentStage;
+                    qData = buildUnit2Question(stg);
+                }
+                questionsList.push(qData);
+            }
+        }
+
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+
+        function isNonTerminating(numA, numB) {
+            let intA = Math.round(numA * 10);
+            let gcdVal = gcd(intA, numB);
+            let reducedB = numB / gcdVal;
+            while (reducedB % 2 === 0) reducedB /= 2;
+            while (reducedB % 5 === 0) reducedB /= 5;
+            return reducedB !== 1;
+        }
+
+        function checkNonTerminating(intA, intB) {
+            let gcdVal = gcd(intA, intB);
+            let reducedB = intB / gcdVal;
+            while (reducedB % 2 === 0) reducedB /= 2;
+            while (reducedB % 5 === 0) reducedB /= 5;
+            return reducedB !== 1;
+        }
+
+        function buildUnit1Question(stage) {
+            let numA, numB, ans;
+            let roundPlaces = 1;
+
+            if (stage === 1) { 
+                numB = getRandomChoice([2, 4, 5, 8]);
+                let decPlaces = getRandomChoice([1, 2, 3]);
+                let intPart = getRandomInt(1, 9);
+                let decPart = getRandomInt(1, Math.pow(10, decPlaces) - 1);
+                ans = parseFloat(`${intPart}.${decPart.toString().padStart(decPlaces, '0')}`);
+                numA = parseFloat((ans * numB).toFixed(4));
+            } else if (stage === 2) { 
+                numB = getRandomChoice([4, 5, 8]);
+                let sampleAns = [1.25, 2.75, 0.625, 3.125, 1.875, 4.375];
+                ans = getRandomChoice(sampleAns);
+                numA = parseFloat((ans * numB).toFixed(4));
+            } else if (stage === 3) { 
+                numB = getRandomChoice([3, 4, 6, 8]);
+                let type = getRandomChoice(['startZero', 'middleZero']);
+                if (type === 'startZero') {
+                    let decPart = getRandomChoice([4, 8, 12, 25, 32, 15, 45, 125]);
+                    ans = parseFloat(`0.0${decPart}`);
+                } else {
+                    let intPart = getRandomInt(1, 9);
+                    let decPart = getRandomChoice([5, 25, 15, 75, 125, 375]);
+                    ans = parseFloat(`${intPart}.0${decPart}`);
+                }
+                numA = parseFloat((ans * numB).toFixed(4));
+            } else if (stage === 4) { 
+                numB = getRandomChoice([4, 5, 8]);
+                let mult = getRandomChoice([1, 3, 5, 7, 9, 11, 13, 15]);
+                ans = parseFloat((mult / numB).toFixed(3));
+                numA = mult;
+            } else if (stage === 5) { 
+                roundPlaces = getRandomChoice([1, 2]);
+                numB = getRandomChoice([3, 6, 7, 9]);
+                let attempts = 0;
+                do {
+                    numA = getRandomInt(11, 89) / 10;
+                    attempts++;
+                    if (attempts > 100) break;
+                } while (!isNonTerminating(numA, numB));
+                let exactAns = numA / numB;
+                ans = parseFloat(exactAns.toFixed(roundPlaces));
+            }
+
+            let verticalHtml = buildVerticalTable(numA, numB, ans, 1, stage, roundPlaces);
+            return { unit: 1, stageType: stage, numA: numA, numB: numB, ans: ans, roundPlaces: roundPlaces, verticalHtml: verticalHtml };
+        }
+
+        function buildUnit2Question(stage) {
+            let numA, numB, ans;
+            let roundPlaces = 1;
+
+            if (stage === 1) {
+                let decPlaces = getRandomChoice([1, 2]);
+                let scale = Math.pow(10, decPlaces);
+                ans = getRandomInt(2, 9);
+                let intB = getRandomInt(12, 45);
+                numB = intB / scale;
+                numA = parseFloat((ans * numB).toFixed(decPlaces));
+            } else if (stage === 2) {
+                ans = getRandomInt(12, 45) / 10;
+                let intB = getRandomInt(15, 35);
+                numB = intB / 10;
+                numA = parseFloat((ans * numB).toFixed(2));
+            } else if (stage === 3) {
+                ans = getRandomChoice([2, 3, 4, 5, 1.5, 2.5, 3.5]);
+                let intB = getRandomInt(15, 45);
+                numB = intB / 100;
+                numA = parseFloat((ans * numB).toFixed(1));
+            } else if (stage === 4) {
+                roundPlaces = getRandomChoice([1, 2]);
+                numB = getRandomChoice([1.2, 1.5, 2.5, 3.0]);
+                let intB = Math.round(numB * 10);
+                let intA;
+                let attempts = 0;
+                do {
+                    intA = getRandomInt(15, 85);
+                    attempts++;
+                    if (attempts > 100) {
+                        intA = 17;
+                        break;
+                    }
+                } while (!checkNonTerminating(intA, intB));
+                numA = intA / 10;
+                let exactAns = numA / numB;
+                ans = parseFloat(exactAns.toFixed(roundPlaces));
+            }
+
+            let maxDec = Math.max(countDecimals(numA), countDecimals(numB));
+            let shiftFactor = Math.pow(10, maxDec);
+            let intA = Math.round(numA * shiftFactor);
+            let intB = Math.round(numB * shiftFactor);
+
+            let verticalHtml = buildVerticalTable(intA, intB, ans, 2, stage, roundPlaces);
+            return { unit: 2, stageType: stage, numA: numA, numB: numB, ans: ans, roundPlaces: roundPlaces, verticalHtml: verticalHtml };
+        }
+
+        function countDecimals(val) {
+            const str = val.toString();
+            if (str.includes('.')) {
+                return str.split('.')[1].length;
+            }
+            return 0;
+        }
+
+        function buildVerticalTable(numA, numB, ans, unit, stage, roundPlaces) {
+            let numAOrigStr = numA.toString();
+            let numBStr = numB.toString();
+            let displayAStr = numAOrigStr;
+
+            let isRoundingStage = (unit === 1 && stage === 5) || (unit === 2 && stage === 4);
+
+            if (isRoundingStage) {
+                let calcLen = roundPlaces + 1;
+                if (!displayAStr.includes('.')) displayAStr += '.';
+                let curDecLen = displayAStr.split('.')[1].length;
+                while (curDecLen < calcLen) {
+                    displayAStr += '0';
+                    curDecLen++;
+                }
+            } else {
+                let ansStr = ans.toString();
+                let ansDecLen = ansStr.includes('.') ? ansStr.split('.')[1].length : 0;
+                if (ansDecLen > 0) {
+                    if (!displayAStr.includes('.')) displayAStr += '.';
+                    let curDecLen = displayAStr.split('.')[1].length;
+                    while (curDecLen < ansDecLen) {
+                        displayAStr += '0';
+                        curDecLen++;
+                    }
+                }
+            }
+
+            let aChars = displayAStr.split('');
+            let colCount = aChars.length;
+            let origLen = numAOrigStr.length;
+
+            let currentRem = 0;
+            let quotientChars = new Array(colCount).fill('');
+            let steps = [];
+            let isFirstStep = true;
+
+            for (let i = 0; i < colCount; i++) {
+                let ch = aChars[i];
+                if (ch === '.') {
+                    quotientChars[i] = '.';
+                    continue;
+                }
+
+                currentRem = currentRem * 10 + parseInt(ch);
+                let qDigit = Math.floor(currentRem / numB);
+
+                if (qDigit > 0 || i > 0) {
+                    quotientChars[i] = qDigit.toString();
+                } else if (i === 0 && qDigit === 0 && aChars.length > 1 && aChars[1] === '.') {
+                    quotientChars[i] = '0';
+                }
+
+                if (currentRem >= numB || !isFirstStep) {
+                    let prod = qDigit * numB;
+                    let nextRem = currentRem - prod;
+                    steps.push({
+                        colIndex: i,
+                        bringDownStr: currentRem.toString(),
+                        prodStr: prod.toString(),
+                        remAfter: nextRem,
+                        isFirst: isFirstStep,
+                        isLast: false
+                    });
+                    currentRem = nextRem;
+                    isFirstStep = false;
+                }
+            }
+
+            if (steps.length > 0) steps[steps.length - 1].isLast = true;
+
+            let html = `<div class="long-division-container"><table class="long-division-table">`;
+
+            html += `<tr><td></td>`;
+            for (let i = 0; i < colCount; i++) {
+                let isDot = (aChars[i] === '.');
+                html += `<td class="${isDot ? 'dot-cell' : ''}">${quotientChars[i] || ''}</td>`;
+            }
+            html += `</tr>`;
+
+            html += `<tr><td class="div-bracket">${numBStr}</td>`;
+            for (let i = 0; i < colCount; i++) {
+                let ch = aChars[i];
+                let isDot = (ch === '.');
+                let isSupp = (i >= origLen);
+                let cls = `div-top-line ${isDot ? 'dot-cell' : ''} ${isSupp ? 'supplement-zero' : ''}`;
+                html += `<td class="${cls}">${ch}</td>`;
+            }
+            html += `</tr>`;
+
+            for (let step of steps) {
+                if (!step.isFirst) {
+                    let bdDigits = step.bringDownStr.split('');
+                    let pIdx = bdDigits.length - 1;
+                    let bdCols = {};
+                    for (let c = step.colIndex; c >= 0; c--) {
+                        if (aChars[c] !== '.') {
+                            if (pIdx >= 0) {
+                                bdCols[c] = bdDigits[pIdx];
+                                pIdx--;
+                            }
+                        }
+                    }
+
+                    html += `<tr><td></td>`;
+                    for (let c = 0; c < colCount; c++) {
+                        let isDot = (aChars[c] === '.');
+                        let isSupp = (c >= origLen);
+                        let charToPrint = bdCols[c] || '';
+                        let cls = `${isDot ? 'dot-cell' : ''} ${isSupp ? 'supplement-zero' : ''}`;
+                        html += `<td class="${cls}">${charToPrint}</td>`;
+                    }
+                    html += `</tr>`;
+                }
+
+                let prodDigits = step.prodStr.split('');
+                let pIdx = prodDigits.length - 1;
+                let prodCols = {};
+                for (let c = step.colIndex; c >= 0; c--) {
+                    if (aChars[c] !== '.') {
+                        if (pIdx >= 0) {
+                            prodCols[c] = prodDigits[pIdx];
+                            pIdx--;
+                        }
+                    }
+                }
+
+                let minCol = Math.min(...Object.keys(prodCols).map(Number));
+
+                html += `<tr><td></td>`;
+                for (let c = 0; c < colCount; c++) {
+                    let isDot = (aChars[c] === '.');
+                    let charToPrint = prodCols[c] || '';
+                    let isSubLine = (c >= minCol && c <= step.colIndex);
+                    html += `<td class="${isDot ? 'dot-cell' : ''} ${isSubLine ? 'sub-line' : ''}">${charToPrint}</td>`;
+                }
+                html += `</tr>`;
+
+                if (step.isLast) {
+                    html += `<tr><td></td>`;
+                    for (let c = 0; c < colCount; c++) {
+                        let isDot = (aChars[c] === '.');
+                        if (c === step.colIndex) {
+                            html += `<td class="${isDot ? 'dot-cell' : ''}">${step.remAfter}</td>`;
+                        } else {
+                            html += `<td class="${isDot ? 'dot-cell' : ''}"></td>`;
+                        }
+                    }
+                    html += `</tr>`;
+                }
+            }
+
+            html += `</table></div>`;
+            return html;
+        }
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function getRandomChoice(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function renderQuestion() {
+            currentAttemptsForQ = 0;
+            firstWrongValueForQ = null;
+            const q = questionsList[questionIndex];
+
+            document.getElementById('questionTracker').textContent = `第 ${questionIndex + 1} / 10 題`;
+            document.getElementById('progressBar').style.width = `${((questionIndex) / 10) * 100}%`;
+
+            document.getElementById('numA').textContent = q.numA;
+            document.getElementById('numB').textContent = q.numB;
+
+            const noteEl = document.getElementById('problemNote');
+            if ((currentUnit === 1 && q.stageType === 5) || (currentUnit === 2 && q.stageType === 4)) {
+                noteEl.textContent = (q.roundPlaces === 1) ? i18n[currentLang].roundNote1 : i18n[currentLang].roundNote2;
+            } else {
+                noteEl.textContent = '';
+            }
+
+            const inputEl = document.getElementById('userAnswer');
+            inputEl.value = '';
+            inputEl.disabled = false;
+            inputEl.focus();
+
+            document.getElementById('feedbackBoxCorrect').style.display = 'none';
+            
+            const hintCard = document.getElementById('hintCardIncorrect');
+            hintCard.style.display = 'none';
+            hintCard.classList.remove('solution-mode');
+
+            document.getElementById('actionBtnContainer').innerHTML = 
+                `<button class="action-btn" onclick="checkAnswer()" id="submitBtn">${i18n[currentLang].submitBtn}</button>`;
+        }
+
+        function checkAnswer() {
+            const inputEl = document.getElementById('userAnswer');
+            const inputVal = parseFloat(inputEl.value);
+            const textData = i18n[currentLang];
+            const q = questionsList[questionIndex];
+
+            if (isNaN(inputVal) || inputVal <= 0) {
+                alert(textData.promptInput);
+                return;
+            }
+
+            currentAttemptsForQ++;
+
+            const feedbackBoxCorrect = document.getElementById('feedbackBoxCorrect');
+            const hintCardIncorrect = document.getElementById('hintCardIncorrect');
+
+            if (Math.abs(inputVal - q.ans) < 0.001) {
+                if (userAttempts.length <= questionIndex) {
+                    userAttempts.push({ 
+                        qIndex: questionIndex + 1,
+                        firstTry: currentAttemptsForQ === 1, 
+                        unit: currentUnit,
+                        type: q.stageType,
+                        numA: q.numA,
+                        numB: q.numB,
+                        ans: q.ans,
+                        userVal: inputVal
+                    });
+                }
+
+                inputEl.disabled = true;
+
+                const praise = textData.praiseList[Math.floor(Math.random() * textData.praiseList.length)];
+                feedbackBoxCorrect.textContent = praise;
+                feedbackBoxCorrect.style.display = 'block';
+                hintCardIncorrect.style.display = 'none';
+
+                renderNextOrReportBtn();
+            } else {
+                if (firstWrongValueForQ === null) {
+                    firstWrongValueForQ = inputVal;
+                }
+
+                if (currentAttemptsForQ < 3) {
+                    inputEl.value = ''; 
+                    inputEl.focus();
+
+                    feedbackBoxCorrect.style.display = 'none';
+                    hintCardIncorrect.classList.remove('solution-mode');
+                    document.getElementById('hintCardTitle').textContent = `${textData.incorrectTitle}（剩餘 ${3 - currentAttemptsForQ} 次機會）`;
+                    
+                    let key = '';
+                    if (currentUnit === 1) {
+                        key = (q.stageType === 5) ? `5_${q.roundPlaces}` : String(q.stageType);
+                    } else {
+                        key = (q.stageType === 4) ? `dec_4_${q.roundPlaces}` : `dec_${q.stageType}`;
+                    }
+                    let hintText = hintsDict[currentLang][key] || "💡 請仔細計算，並注意位數對齊！";
+                    
+                    document.getElementById('hintCardBody').innerHTML = hintText;
+                    hintCardIncorrect.style.display = 'block';
+                } else {
+                    if (userAttempts.length <= questionIndex) {
+                        userAttempts.push({ 
+                            qIndex: questionIndex + 1,
+                            firstTry: false, 
+                            unit: currentUnit,
+                            type: q.stageType,
+                            numA: q.numA,
+                            numB: q.numB,
+                            ans: q.ans,
+                            userVal: firstWrongValueForQ !== null ? firstWrongValueForQ : inputVal
+                        });
+                    }
+
+                    inputEl.value = q.ans;
+                    inputEl.disabled = true;
+
+                    feedbackBoxCorrect.style.display = 'none';
+                    hintCardIncorrect.classList.add('solution-mode');
+
+                    let roundDesc = ((currentUnit === 1 && q.stageType === 5) || (currentUnit === 2 && q.stageType === 4)) 
+                        ? `<br>計算至小數點後第 ${q.roundPlaces + 1} 位後四捨五入，` 
+                        : '';
+
+                    const solutionHtml = `
+                        <strong>完整直式演算過程：</strong><br>
+                        ${q.verticalHtml}
+                        ${roundDesc}正確答案為：<span style="font-size:20px; color:#dc2626;">${q.ans}</span><br>
+                        看懂直式對齊步驟後，請點擊下一題繼續練習！
+                    `;
+
+                    document.getElementById('hintCardTitle').textContent = textData.solutionTitle;
+                    document.getElementById('hintCardBody').innerHTML = solutionHtml;
+                    hintCardIncorrect.style.display = 'block';
+
+                    renderNextOrReportBtn();
+                }
+            }
+        }
+
+        function renderNextOrReportBtn() {
+            const textData = i18n[currentLang];
+            if (questionIndex < 9) {
+                document.getElementById('actionBtnContainer').innerHTML = 
+                    `<button class="action-btn" onclick="nextQuestion()">${textData.nextBtn}</button>`;
+            } else {
+                document.getElementById('actionBtnContainer').innerHTML = 
+                    `<button class="action-btn" style="background-color:#16a34a;" onclick="showReport()">${currentLang === 'zh' ? '查看分析報告' : 'View Report'}</button>`;
+            }
+        }
+
+        function nextQuestion() {
+            questionIndex++;
+            renderQuestion();
+        }
+
+        function showReport() {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-report').classList.add('active');
+
+            const correctCount = userAttempts.filter(a => a.firstTry).length;
+            document.getElementById('scoreSummary').textContent = `${currentLang === 'zh' ? '一次答對題數' : 'First-try Correct'}: ${correctCount} / 10`;
+
+            const strengthText = document.getElementById('strengthText');
+            const weaknessText = document.getElementById('weaknessText');
+
+            if (correctCount >= 8) {
+                strengthText.innerHTML = `<span class="tag-strong">💪 強項分析：</span> ${currentLang === 'zh' ? '你在這個單元的運算概念非常清晰，小數點位移與計算相當熟練！' : 'Excellent mastery of decimal division concepts!'}`;
+                weaknessText.innerHTML = `<span class="tag-weak">🎯 建議：</span> ${currentLang === 'zh' ? '整體表現優異，可以挑戰下一個階段或難度更高的綜合題目！' : 'Ready for higher level challenges!'}`;
+            } else {
+                strengthText.innerHTML = `<span class="tag-strong">💪 強項分析：</span> ${currentLang === 'zh' ? '基礎除法運算態度良好，能積極嘗試解答！' : 'Good effort in completing all questions!'}`;
+                weaknessText.innerHTML = `<span class="tag-weak">🎯 需要補強：</span> ${currentLang === 'zh' ? '在小數點移位、補零佔位或計算細節上仍需加強，建議重新練習強化記憶。' : 'Need more practice on decimal shifting and place-holding.'}`;
+            }
+
+            const correctListEl = document.getElementById('correctQuestionsList');
+            const incorrectListEl = document.getElementById('incorrectQuestionsList');
+
+            correctListEl.innerHTML = '';
+            incorrectListEl.innerHTML = '';
+
+            let hasCorrect = false;
+            let hasIncorrect = false;
+
+            userAttempts.forEach(item => {
+                if (item.firstTry) {
+                    hasCorrect = true;
+                    correctListEl.innerHTML += `
+                        <div class="q-list-item correct">
+                            <span>第 ${item.qIndex} 題：${item.numA} ÷ ${item.numB}</span>
+                            <span>答案：${item.ans}</span>
+                        </div>
+                    `;
+                } else {
+                    hasIncorrect = true;
+                    incorrectListEl.innerHTML += `
+                        <div class="q-list-item incorrect">
+                            <span>第 ${item.qIndex} 題：${item.numA} ÷ ${item.numB}</span>
+                            <span>你的回答：${item.userVal} | 正確答案：${item.ans}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            if (!hasCorrect) {
+                correctListEl.innerHTML = `<div style="color:#64748b; font-size:14px;">無答對題目</div>`;
+            }
+            if (!hasIncorrect) {
+                incorrectListEl.innerHTML = `<div style="color:#64748b; font-size:14px;">全部一次答對，太棒了！</div>`;
+            }
+        }
+
+        function openRetryModal() {
+            document.getElementById('retryModal').style.display = 'flex';
+        }
+
+        function closeRetryModal() {
+            document.getElementById('retryModal').style.display = 'none';
+        }
+
+        function confirmRetry() {
+            closeRetryModal();
+            startPractice(currentStage);
+        }
+    </script>
+</body>
+</html>
